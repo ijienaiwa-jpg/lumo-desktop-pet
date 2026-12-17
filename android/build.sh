@@ -7,8 +7,9 @@ if [ -z "$sdk" ]; then echo "ANDROID_HOME not set"; exit 1; fi
 sdk="$(cd "$sdk" && pwd)"
 BT_VER="${BT_VER:-$(ls "$sdk/build-tools" | sort -V | tail -1)}"
 bt="$sdk/build-tools/$BT_VER"
-jar="$sdk/platforms/android-35/android.jar"
-echo "Using build-tools: $BT_VER"
+PLATFORM_VER="${PLATFORM_VER:-$(ls "$sdk/platforms" | grep '^android-' | sort -V | tail -1)}"
+jar="$sdk/platforms/$PLATFORM_VER/android.jar"
+echo "Using build-tools: $BT_VER, platform: $PLATFORM_VER"
 build="$here/build"
 mkdir -p "$build/gen" "$build/classes" "$build/dex" "$here/../Release"
 

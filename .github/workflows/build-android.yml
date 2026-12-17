@@ -16,15 +16,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Install required SDK packages
+      - name: Inspect preinstalled SDK
         run: |
-          sdkmanager "build-tools;35.0.0" "platforms;android-35"
+          echo "ANDROID_HOME=$ANDROID_HOME"
           echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT"
-          ls "$ANDROID_SDK_ROOT/build-tools" || true
+          ls -d "$ANDROID_HOME"/build-tools/* 2>/dev/null || true
+          ls -d "$ANDROID_HOME"/platforms/android-* 2>/dev/null || true
       - name: Build APK from Java sources
         working-directory: android
-        env:
-          ANDROID_HOME: ${{ env.ANDROID_SDK_ROOT }}
         run: bash build.sh
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
