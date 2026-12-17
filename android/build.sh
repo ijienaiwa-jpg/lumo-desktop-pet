@@ -5,8 +5,10 @@ here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
 if [ -z "$sdk" ]; then echo "ANDROID_HOME not set"; exit 1; fi
 sdk="$(cd "$sdk" && pwd)"
-bt="$sdk/build-tools/36.0.0"
+BT_VER="${BT_VER:-$(ls "$sdk/build-tools" | sort -V | tail -1)}"
+bt="$sdk/build-tools/$BT_VER"
 jar="$sdk/platforms/android-35/android.jar"
+echo "Using build-tools: $BT_VER"
 build="$here/build"
 mkdir -p "$build/gen" "$build/classes" "$build/dex" "$here/../Release"
 
