@@ -1,0 +1,16 @@
+package com.lumo.pet;
+import android.content.*;import android.graphics.*;import android.os.*;import android.view.*;import java.util.*;
+public class MemoryView extends View {
+ final Paint p=new Paint(3);final Handler h=new Handler(Looper.getMainLooper());final GameEnd end;final Random rand=new Random();final ArrayList<Integer> seq=new ArrayList<>();final int[] color={0xff7cf0d5,0xffb9a8ff,0xffffce7d,0xfff69bbb};final String[] icons={"◆","✦","●","▲"};int active=-1,progress=0,score=0;boolean playing=false,done=false,started=false;String msg="点击开始，观察星轨";
+ final RectF[] rects={new RectF(),new RectF(),new RectF(),new RectF()};
+ public MemoryView(Context c,GameEnd e){super(c);end=e;setContentDescription("星轨记忆：观察亮起的色块并按照顺序点击");}
+ float d(float n){return n*getResources().getDisplayMetrics().density;}
+ void text(Canvas c,String s,float x,float y,float sz,int col){p.setShader(null);p.setColor(col);p.setStyle(Paint.Style.FILL);p.setTextAlign(Paint.Align.CENTER);p.setTypeface(Typeface.create("sans-serif",Typeface.BOLD));p.setTextSize(d(sz));c.drawText(s,x,y,p);}
+ void round(){if(done)return;started=true;playing=true;progress=0;seq.add(rand.nextInt(4));msg="观察星轨…";invalidate();int delay=500;for(int i=0;i<seq.size();i++){final int index=seq.get(i);h.postDelayed(()->{active=index;invalidate();},delay);h.postDelayed(()->{active=-1;invalidate();},delay+370);delay+=650;}h.postDelayed(()->{playing=false;msg="轮到你！ 0 / "+seq.size();invalidate();},delay);}
+ protected void onDraw(Canvas c){super.onDraw(c);float w=getWidth(),hh=getHeight();p.setShader(new LinearGradient(0,0,w,hh,0xff203e4c,0xff191b3d,Shader.TileMode.CLAMP));p.setStyle(Paint.Style.FILL);c.drawRoundRect(0,0,w,hh,d(20),d(20),p);p.setShader(null);
+ text(c,"完成 "+score+" 轮",w/2,d(41),24,0xfff7f7ff);text(c,msg,w/2,d(73),15,0xffa7ebd7);float side=Math.min((w-d(50))/2,Math.max(d(50),(hh-d(145))/2));float xx=(w-side*2-d(12))/2, yy=d(100);
+ for(int i=0;i<4;i++){float l=xx+(i%2)*(side+d(12)),t=yy+(i/2)*(side+d(12));rects[i].set(l,t,l+side,t+side);p.setColor(active==i?color[i]:0xff35465c);c.drawRoundRect(rects[i],d(21),d(21),p);if(active==i){p.setColor(0xfff9f9ff);p.setStyle(Paint.Style.STROKE);p.setStrokeWidth(d(3));c.drawRoundRect(rects[i],d(21),d(21),p);p.setStyle(Paint.Style.FILL);}text(c,icons[i],l+side/2,t+side/2+d(12),36,active==i?0xff142035:color[i]);}
+ if(!started)text(c,"点任意方块开始",w/2,Math.min(hh-d(12),yy+2*side+d(37)),15,0xffffce7d);}
+ public boolean onTouchEvent(MotionEvent e){if(e.getAction()!=MotionEvent.ACTION_DOWN||done)return true;if(!started){round();return true;}if(playing)return true;for(int i=0;i<4;i++){if(rects[i].contains(e.getX(),e.getY())){active=i;performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);invalidate();if(i!=seq.get(progress)){done=true;msg="星轨断开";invalidate();h.postDelayed(()->{if(isAttachedToWindow())end.finish(score);},350);}else{progress++;msg="正确！ "+progress+" / "+seq.size();if(progress==seq.size()){score++;playing=true;msg="完成！下一轮";h.postDelayed(()->{active=-1;if(score>=12){done=true;end.finish(score);}else round();},650);}else{h.postDelayed(()->{active=-1;invalidate();},220);}}break;}}return true;}
+ protected void onDetachedFromWindow(){h.removeCallbacksAndMessages(null);super.onDetachedFromWindow();}
+}

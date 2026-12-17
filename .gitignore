@@ -1,0 +1,12 @@
+# Build artifacts
+android/build/
+android-v1/build/
+*.class
+*.apk.idsig
+debug.keystore
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*.log
