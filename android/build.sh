@@ -32,7 +32,7 @@ if [ ! -f "$build/debug.keystore" ]; then
   keytool -genkeypair -keystore "$build/debug.keystore" -storepass android -alias lumo -keypass android \
     -dname 'CN=Lumo Local Preview' -keyalg RSA -keysize 2048 -validity 10000
 fi
-"$bt/apksigner" sign --ks "$build/debug.keystore" --ks-pass pass:android --key-pass android \
+"$bt/apksigner" sign --ks "$build/debug.keystore" --ks-pass pass:android --key-pass pass:android \
   --out "$here/../Release/Lumo-Android.apk" "$build/base.apk"
 
 echo "[6/6] verify"
